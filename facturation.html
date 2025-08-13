@@ -1,0 +1,124 @@
+
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Facturation & Devis</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      margin: 20px;
+      background-color: #f4f4f4;
+    }
+    h1 {
+      text-align: center;
+    }
+    .container {
+      max-width: 800px;
+      margin: auto;
+      background: white;
+      padding: 20px;
+      box-shadow: 0 0 10px rgba(0,0,0,0.1);
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 10px;
+    }
+    table, th, td {
+      border: 1px solid #ccc;
+    }
+    th, td {
+      padding: 8px;
+      text-align: left;
+    }
+    input[type="text"], input[type="number"], input[type="date"] {
+      width: 100%;
+      padding: 5px;
+      margin: 5px 0;
+    }
+    button {
+      padding: 10px 15px;
+      margin-top: 10px;
+      background: #2e86de;
+      color: white;
+      border: none;
+      cursor: pointer;
+    }
+    button:hover {
+      background: #1e60a1;
+    }
+    .total {
+      text-align: right;
+      font-weight: bold;
+      margin-top: 10px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>Facturation & Devis</h1>
+    <label>Nom du client :</label>
+    <input type="text" id="client">
+    <label>Date :</label>
+    <input type="date" id="date">
+
+    <table id="ligneTable">
+      <thead>
+        <tr>
+          <th>Désignation</th>
+          <th>Quantité</th>
+          <th>Prix Unit.</th>
+          <th>Total</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody id="lignes"></tbody>
+    </table>
+    <button onclick="ajouterLigne()">Ajouter une ligne</button>
+
+    <div class="total">Total Général : <span id="totalGeneral">0</span> FCFA</div>
+    <button onclick="imprimerFacture()">Imprimer / Enregistrer PDF</button>
+  </div>
+
+  <script>
+    function ajouterLigne() {
+      const table = document.getElementById("lignes");
+      const row = table.insertRow();
+      row.innerHTML = `
+        <td><input type="text" class="designation"></td>
+        <td><input type="number" class="quantite" value="1" min="1" onchange="calculerTotal()"></td>
+        <td><input type="number" class="prix" value="0" min="0" onchange="calculerTotal()"></td>
+        <td class="sousTotal">0</td>
+        <td><button onclick="supprimerLigne(this)">Supprimer</button></td>
+      `;
+    }
+
+    function supprimerLigne(btn) {
+      const row = btn.parentNode.parentNode;
+      row.remove();
+      calculerTotal();
+    }
+
+    function calculerTotal() {
+      const lignes = document.querySelectorAll("#lignes tr");
+      let total = 0;
+
+      lignes.forEach(row => {
+        const qte = row.querySelector(".quantite").value;
+        const prix = row.querySelector(".prix").value;
+        const sousTotal = qte * prix;
+        row.querySelector(".sousTotal").innerText = sousTotal;
+        total += sousTotal;
+      });
+
+      document.getElementById("totalGeneral").innerText = total;
+    }
+
+    function imprimerFacture() {
+      window.print();
+    }
+  </script>
+</body>
+</html>
